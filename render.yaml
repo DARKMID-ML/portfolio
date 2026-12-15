@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: portfolio-lqpf
+    name: DARKMID
     runtime: docker
     dockerfilePath: ./Dockerfile
     healthCheckPath: /up
