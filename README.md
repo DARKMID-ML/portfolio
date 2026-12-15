@@ -18,9 +18,13 @@ Configurer dans **Render → Environment** :
 | `APP_DEBUG`      | `false`                                                                               |
 | `APP_KEY`        | Clé générée avec `php artisan key:generate --show` (garder secrète)                   |
 | `APP_URL`        | URL HTTPS du service Render                                                           |
+| `DB_CONNECTION`  | `pgsql` pour Neon/PostgreSQL                                                          |
+| `DB_URL`         | URL PostgreSQL complète (Laravel lit `DB_URL`, pas `DATABASE_URL`)                    |
 | `ADMIN_NAME`     | Nom affiché dans l'administration                                                     |
 | `ADMIN_EMAIL`    | Adresse utilisée pour se connecter                                                    |
 | `ADMIN_PASSWORD` | Mot de passe unique d'au moins 16 caractères ; générer avec `openssl rand -base64 32` |
+
+Si `DB_URL` est définie, elle supplante `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD`. Le conteneur installe `pdo_pgsql`, nécessaire pour PostgreSQL. Sans `DB_URL`, renseigner les variables `DB_*` une par une.
 
 Ouvrir `/login` pour accéder au panneau d'administration. Les identifiants sont ceux définis par `ADMIN_EMAIL` et `ADMIN_PASSWORD` ; ils ne sont pas inclus dans le dépôt. La base SQLite incluse dans le conteneur est éphémère : utiliser une base de données et un disque persistants pour conserver les données entre les déploiements.
 

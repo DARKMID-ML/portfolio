@@ -15,6 +15,7 @@ RUN apt-get update \
         libcurl4-openssl-dev \
         libicu-dev \
         libonig-dev \
+        libpq-dev \
         libsqlite3-dev \
         libzip-dev \
     && docker-php-ext-install \
@@ -22,6 +23,7 @@ RUN apt-get update \
         intl \
         mbstring \
         pdo_sqlite \
+        pdo_pgsql \
         zip \
     && a2enmod rewrite \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
