@@ -1,5 +1,3 @@
-import { AnimatePresence } from 'framer-motion';
-import { m } from 'framer-motion';
 import {
     ArrowUpRight,
     Download,
@@ -13,10 +11,12 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { EASE_OUT, Reveal } from '@/components/portfolio/motion/reveal';
+import { ProfileAvatar } from '@/components/portfolio/profile-avatar';
+import { Reveal } from '@/components/portfolio/motion/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import { useLocalTime } from '@/hooks/use-local-time';
 import { useToast } from '@/hooks/use-toast';
+import { Toaster } from '@/components/ui/toaster';
 import type { Profile } from '@/types/portfolio';
 
 type Channel = {
@@ -116,7 +116,6 @@ export function Contact({ profile }: { profile: Profile }) {
 
     return (
         <section
-            id="contact"
             className="relative overflow-hidden bg-lilac py-20 text-ink sm:py-28"
             aria-label="Contact"
         >
@@ -164,46 +163,61 @@ export function Contact({ profile }: { profile: Profile }) {
                             </a>
                         </Reveal>
 
+                        <Reveal delay={0.04}>
+                            <div className="my-5 flex items-center gap-4 border border-ink/20 bg-bone p-3">
+                                <ProfileAvatar
+                                    name={profile.name}
+                                    className="h-16 w-11 shrink-0 border border-ink/20 bg-white object-contain"
+                                />
+                                <div>
+                                    <p className="font-display text-lg font-extrabold tracking-[-0.03em] uppercase">
+                                        {profile.name}
+                                    </p>
+                                    <p className="mt-1 font-code text-[9px] tracking-[0.04em] text-ink/65">
+                                        {profile.role} · {profile.location}
+                                    </p>
+                                </div>
+                            </div>
+                        </Reveal>
+
                         <div className="mt-2">
                             {channels.map((channel, index) => (
-                                <m.a
+                                <Reveal
                                     key={channel.label}
-                                    href={channel.href}
-                                    target={
-                                        channel.href.startsWith('http')
-                                            ? '_blank'
-                                            : undefined
-                                    }
-                                    rel="noopener noreferrer"
-                                    initial={{ opacity: 0, x: -16 }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true, margin: '-5%' }}
-                                    transition={{
-                                        duration: 0.55,
-                                        delay: index * 0.06,
-                                        ease: EASE_OUT,
-                                    }}
-                                    className="group flex items-center gap-4 border-b border-ink/20 py-3.5"
+                                    delay={index * 0.06}
+                                    x={-16}
+                                    y={0}
                                 >
-                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink/25 text-ink/70 transition-colors group-hover:border-violet group-hover:bg-violet group-hover:text-bone">
-                                        <channel.icon
-                                            className="h-3.5 w-3.5"
+                                    <a
+                                        href={channel.href}
+                                        target={
+                                            channel.href.startsWith('http')
+                                                ? '_blank'
+                                                : undefined
+                                        }
+                                        rel="noopener noreferrer"
+                                        className="group flex items-center gap-4 border-b border-ink/20 py-3.5"
+                                    >
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink/25 text-ink/70 transition-colors group-hover:border-violet group-hover:bg-violet group-hover:text-bone">
+                                            <channel.icon
+                                                className="h-3.5 w-3.5"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block font-code text-[8px] tracking-[0.08em] text-ink/65">
+                                                {channel.label}
+                                            </span>
+                                            <span className="mt-0.5 block truncate text-[13px] text-ink/80 transition-colors group-hover:text-violet">
+                                                {channel.value}
+                                            </span>
+                                        </span>
+                                        <ArrowUpRight
+                                            className="h-3.5 w-3.5 text-ink/55 transition-colors group-hover:text-violet"
                                             aria-hidden="true"
                                         />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block font-code text-[8px] tracking-[0.08em] text-ink/65">
-                                            {channel.label}
-                                        </span>
-                                        <span className="mt-0.5 block truncate text-[13px] text-ink/80 transition-colors group-hover:text-violet">
-                                            {channel.value}
-                                        </span>
-                                    </span>
-                                    <ArrowUpRight
-                                        className="h-3.5 w-3.5 text-ink/55 transition-colors group-hover:text-violet"
-                                        aria-hidden="true"
-                                    />
-                                </m.a>
+                                    </a>
+                                </Reveal>
                             ))}
                         </div>
 
@@ -283,18 +297,11 @@ export function Contact({ profile }: { profile: Profile }) {
                                         RÉPONSE &lt; 24 H
                                     </span>
                                 </div>
-                                <AnimatePresence>
-                                    {sent ? (
-                                        <m.span
-                                            className="absolute top-2 right-3 rotate-[-8deg] border-2 border-violet px-2 py-1 font-code text-[9px] tracking-[0.08em] text-violet"
-                                            initial={{ opacity: 0, scale: 1.4 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.9 }}
-                                        >
-                                            ENVOYÉ / 223
-                                        </m.span>
-                                    ) : null}
-                                </AnimatePresence>
+                                {sent ? (
+                                    <span className="mid-stamp absolute top-2 right-3 rotate-[-8deg] border-2 border-violet px-2 py-1 font-code text-[9px] tracking-[0.08em] text-violet">
+                                        ENVOYÉ / 223
+                                    </span>
+                                ) : null}
                             </div>
 
                             <form
@@ -435,6 +442,7 @@ export function Contact({ profile }: { profile: Profile }) {
                     </Reveal>
                 </div>
             </div>
+            <Toaster />
         </section>
     );
 }

@@ -1,9 +1,7 @@
-import { useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { m } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { MidMark } from '@/components/portfolio/mid-mark';
-import { EASE_OUT, Reveal } from '@/components/portfolio/motion/reveal';
+import { Reveal } from '@/components/portfolio/motion/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import type { Project } from '@/types/portfolio';
 
@@ -18,19 +16,59 @@ const gradientMap: Record<string, string> = {
 
 export function Projects({ projects }: { projects: Project[] }) {
     const sectionRef = useRef<HTMLElement>(null);
-    const reduceMotion = useReducedMotion();
-    const { scrollYProgress } = useScroll({
-        target: sectionRef,
-        offset: ['start end', 'end start'],
-    });
-    const previewY = useTransform(scrollYProgress, [0, 1], [34, -34]);
+
+    useEffect(() => {
+        const section = sectionRef.current;
+
+        if (!section) {
+            return;
+        }
+
+        let frame = 0;
+
+        const update = () => {
+            frame = 0;
+            const rect = section.getBoundingClientRect();
+            const progress = Math.min(
+                Math.max(
+                    (window.innerHeight - rect.top) /
+                        (window.innerHeight + rect.height),
+                    0,
+                ),
+                1,
+            );
+
+            section.style.setProperty(
+                '--projects-y',
+                `${34 - 68 * progress}px`,
+            );
+        };
+
+        const requestUpdate = () => {
+            if (!frame) {
+                frame = window.requestAnimationFrame(update);
+            }
+        };
+
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate);
+        update();
+
+        return () => {
+            window.removeEventListener('scroll', requestUpdate);
+            window.removeEventListener('resize', requestUpdate);
+
+            if (frame) {
+                window.cancelAnimationFrame(frame);
+            }
+        };
+    }, []);
     const featured = projects[0];
     const rest = projects.slice(1);
 
     return (
         <section
             ref={sectionRef}
-            id="projets"
             className="relative overflow-hidden bg-bone py-20 text-ink sm:py-28"
             aria-label="Projets"
         >
@@ -61,12 +99,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                 ) : (
                     <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
                         <Reveal y={34}>
-                            <m.div
-                                style={
-                                    reduceMotion ? undefined : { y: previewY }
-                                }
-                                className="relative"
-                            >
+                            <div className="projects-preview relative">
                                 <div className="absolute -inset-2 translate-x-2 translate-y-2 border-2 border-ink" />
                                 <div className="relative border-2 border-ink bg-ink p-2.5">
                                     <div className="flex items-center justify-between gap-3 border-b border-bone/20 px-1 pb-2">
@@ -134,7 +167,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                                     className="absolute -top-2 right-8 h-6 w-20 -rotate-6 bg-lilac/90"
                                     aria-hidden="true"
                                 />
-                            </m.div>
+                            </div>
                         </Reveal>
 
                         <Reveal delay={0.12} y={34}>
@@ -208,28 +241,23 @@ export function Projects({ projects }: { projects: Project[] }) {
                 {rest.length > 0 ? (
                     <div className="mt-12 border-t-2 border-ink">
                         {rest.map((project, index) => (
-                            <m.article
+                            <Reveal
                                 key={project.id}
-                                initial={{ opacity: 0, y: 16 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: '-8%' }}
-                                transition={{
-                                    duration: 0.55,
-                                    delay: index * 0.05,
-                                    ease: EASE_OUT,
-                                }}
-                                className="grid gap-3 border-b border-ink/30 py-5 md:grid-cols-[5rem_1fr_1fr] md:items-center"
+                                delay={index * 0.05}
+                                y={16}
                             >
-                                <span className="font-display text-2xl font-extrabold text-ink/65">
-                                    {String(index + 2).padStart(2, '0')}
-                                </span>
-                                <h3 className="font-display text-xl font-extrabold tracking-[-0.03em] uppercase">
-                                    {project.title}
-                                </h3>
-                                <p className="text-[12px] leading-relaxed text-ink/65">
-                                    {project.description}
-                                </p>
-                            </m.article>
+                                <article className="grid gap-3 border-b border-ink/30 py-5 md:grid-cols-[5rem_1fr_1fr] md:items-center">
+                                    <span className="font-display text-2xl font-extrabold text-ink/65">
+                                        {String(index + 2).padStart(2, '0')}
+                                    </span>
+                                    <h3 className="font-display text-xl font-extrabold tracking-[-0.03em] uppercase">
+                                        {project.title}
+                                    </h3>
+                                    <p className="text-[12px] leading-relaxed text-ink/65">
+                                        {project.description}
+                                    </p>
+                                </article>
+                            </Reveal>
                         ))}
                     </div>
                 ) : null}

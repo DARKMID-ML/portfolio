@@ -1,5 +1,3 @@
-import { useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { m } from 'framer-motion';
 import {
     ArrowUpRight,
     BadgeCheck,
@@ -10,13 +8,10 @@ import {
     MapPin,
     ShieldCheck,
 } from 'lucide-react';
-import { useRef } from 'react';
 import { MidMark } from '@/components/portfolio/mid-mark';
-import {
-    EASE_OUT,
-    Reveal,
-    RevealList,
-} from '@/components/portfolio/motion/reveal';
+import { ProfileAvatar } from '@/components/portfolio/profile-avatar';
+import { Reveal, RevealList } from '@/components/portfolio/motion/reveal';
+import { useInView } from '@/components/portfolio/motion/use-in-view';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import { localMarket } from '@/config/site';
 import { useLocalTime } from '@/hooks/use-local-time';
@@ -35,17 +30,9 @@ export function About({
     profile: Profile;
     timeline: TimelineEntry[];
 }) {
-    const timelineRef = useRef<HTMLOListElement>(null);
-    const reduceMotion = useReducedMotion();
     const localTime = useLocalTime();
-    const { scrollYProgress } = useScroll({
-        target: timelineRef,
-        offset: ['start 80%', 'end 45%'],
-    });
-    const lineScale = useSpring(scrollYProgress, {
-        stiffness: 100,
-        damping: 26,
-        mass: 0.35,
+    const [timelineRef, timelineVisible] = useInView<HTMLOListElement>({
+        margin: '0px 0px -45% 0px',
     });
 
     const facts = [
@@ -75,7 +62,6 @@ export function About({
 
     return (
         <section
-            id="a-propos"
             className="relative overflow-hidden bg-bone py-20 sm:py-28"
             aria-label="À propos"
         >
@@ -124,8 +110,14 @@ export function About({
                                                 Diallo
                                             </p>
                                         </div>
-                                        <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-lime text-ink">
-                                            <MidMark className="h-4 w-auto" />
+                                        <span className="relative h-20 w-14 shrink-0 border border-bone bg-bone">
+                                            <ProfileAvatar
+                                                name={profile.name}
+                                                className="h-full w-full object-contain"
+                                            />
+                                            <span className="absolute right-0 bottom-0 flex h-6 w-6 items-center justify-center bg-lime text-ink">
+                                                <MidMark className="h-3 w-auto" />
+                                            </span>
                                         </span>
                                     </div>
 
@@ -186,19 +178,8 @@ export function About({
                     <div>
                         <RevealList className="space-y-5">
                             {profile.bio.map((paragraph, index) => (
-                                <m.p
+                                <p
                                     key={index}
-                                    variants={{
-                                        hidden: { opacity: 0, y: 22 },
-                                        visible: {
-                                            opacity: 1,
-                                            y: 0,
-                                            transition: {
-                                                duration: 0.7,
-                                                ease: EASE_OUT,
-                                            },
-                                        },
-                                    }}
                                     className={
                                         index === 0
                                             ? 'border-l-2 border-violet pl-5 text-[17px] leading-[1.7] text-ink/80 sm:text-[19px]'
@@ -206,7 +187,7 @@ export function About({
                                     }
                                 >
                                     {paragraph}
-                                </m.p>
+                                </p>
                             ))}
                         </RevealList>
 
@@ -258,30 +239,23 @@ export function About({
                             className="absolute top-[0.55rem] right-0 left-0 hidden h-[2px] bg-ink/15 md:block"
                             aria-hidden="true"
                         />
-                        <m.span
-                            className="absolute top-[0.55rem] right-0 left-0 hidden h-[2px] origin-left bg-violet md:block"
-                            style={
-                                reduceMotion
-                                    ? { scaleX: 1 }
-                                    : { scaleX: lineScale }
-                            }
+                        <span
+                            className="timeline-line absolute top-[0.55rem] right-0 left-0 hidden h-[2px] origin-left bg-violet md:block"
+                            data-visible={timelineVisible}
                             aria-hidden="true"
                         />
 
                         {timeline.map((item, index) => (
-                            <m.li
+                            <li
                                 key={item.id}
-                                initial={
-                                    reduceMotion ? false : { opacity: 0, y: 22 }
+                                className="mid-reveal relative border-ink/15 py-6 md:border-r md:px-5 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
+                                data-visible={timelineVisible}
+                                style={
+                                    {
+                                        '--reveal-y': '22px',
+                                        '--reveal-delay': `${index * 0.08}s`,
+                                    } as React.CSSProperties
                                 }
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: '-8%' }}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: index * 0.08,
-                                    ease: EASE_OUT,
-                                }}
-                                className="relative border-ink/15 py-6 md:border-r md:px-5 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
                             >
                                 <span
                                     className="absolute top-0 left-0 h-3 w-3 border-2 border-bone bg-lime md:left-5 md:first:left-0"
@@ -309,7 +283,7 @@ export function About({
                                         </li>
                                     ))}
                                 </ul>
-                            </m.li>
+                            </li>
                         ))}
                     </ol>
                 </div>

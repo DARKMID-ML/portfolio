@@ -6,7 +6,7 @@ import {
     Mail,
     MessageCircle,
 } from 'lucide-react';
-import { MidMark } from '@/components/portfolio/mid-mark';
+import { ProfileAvatar } from '@/components/portfolio/profile-avatar';
 import { Marquee } from '@/components/portfolio/motion/marquee';
 import { navLinks } from '@/config/site';
 import { useLocalTime } from '@/hooks/use-local-time';
@@ -79,8 +79,11 @@ export function Footer({ profile }: { profile: Profile }) {
                 <div className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_0.9fr]">
                     <div>
                         <div className="flex items-center gap-3">
-                            <span className="flex h-11 w-11 items-center justify-center bg-lime text-ink">
-                                <MidMark className="h-4 w-auto" />
+                            <span className="h-14 w-10 shrink-0 border border-bone/30 bg-white">
+                                <ProfileAvatar
+                                    name={profile.name}
+                                    className="h-full w-full object-contain"
+                                />
                             </span>
                             <span className="font-code text-[9px] tracking-[0.1em] text-bone/65">
                                 MID / 223 · BAMAKO

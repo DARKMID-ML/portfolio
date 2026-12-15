@@ -1,5 +1,3 @@
-import { useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { m } from 'framer-motion';
 import {
     ArrowDown,
     ArrowUpRight,
@@ -10,10 +8,9 @@ import {
     MapPin,
     MessageCircle,
 } from 'lucide-react';
-import { useRef } from 'react';
-import { MidMark } from '@/components/portfolio/mid-mark';
+import { useEffect, useRef } from 'react';
+import { ProfileAvatar } from '@/components/portfolio/profile-avatar';
 import { SplitWords } from '@/components/portfolio/motion/split-words';
-import { EASE_OUT } from '@/components/portfolio/motion/reveal';
 import { useLocalTime } from '@/hooks/use-local-time';
 import type { Profile } from '@/types/portfolio';
 
@@ -25,15 +22,50 @@ export function Hero({
     introReady: boolean;
 }) {
     const sectionRef = useRef<HTMLElement>(null);
-    const reduceMotion = useReducedMotion();
     const localTime = useLocalTime();
-    const { scrollYProgress } = useScroll({
-        target: sectionRef,
-        offset: ['start start', 'end start'],
-    });
-    const cardY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-    const markY = useTransform(scrollYProgress, [0, 1], [0, -100]);
-    const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
+
+    useEffect(() => {
+        const section = sectionRef.current;
+
+        if (!section) {
+            return;
+        }
+
+        let frame = 0;
+
+        const update = () => {
+            frame = 0;
+            const rect = section.getBoundingClientRect();
+            const distance = Math.max(rect.height - window.innerHeight, 1);
+            const progress = Math.min(Math.max(-rect.top / distance, 0), 1);
+
+            section.style.setProperty('--hero-mark-y', `${-100 * progress}px`);
+            section.style.setProperty('--hero-card-y', `${120 * progress}px`);
+            section.style.setProperty(
+                '--hero-content-opacity',
+                (1 - 0.75 * progress).toFixed(3),
+            );
+        };
+
+        const requestUpdate = () => {
+            if (!frame) {
+                frame = window.requestAnimationFrame(update);
+            }
+        };
+
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate);
+        update();
+
+        return () => {
+            window.removeEventListener('scroll', requestUpdate);
+            window.removeEventListener('resize', requestUpdate);
+
+            if (frame) {
+                window.cancelAnimationFrame(frame);
+            }
+        };
+    }, []);
 
     const socials = [
         profile.contact.github
@@ -64,15 +96,6 @@ export function Hero({
         },
     ].filter((social) => social !== null);
 
-    const reveal = (delay: number) => ({
-        initial: false as const,
-        animate: {
-            opacity: introReady ? 1 : 0,
-            y: introReady ? 0 : 14,
-        },
-        transition: { duration: 0.65, delay, ease: EASE_OUT },
-    });
-
     return (
         <section
             ref={sectionRef}
@@ -96,20 +119,18 @@ export function Hero({
                 className="pointer-events-none absolute top-[20%] right-[-8%] h-[26rem] w-[26rem] rounded-full border border-dashed border-bone/15 sm:h-[34rem] sm:w-[34rem]"
                 aria-hidden="true"
             />
-            <m.span
-                className="text-outline-bone pointer-events-none absolute right-[-1rem] bottom-[9%] font-display text-[27vw] leading-none font-extrabold select-none lg:right-[-2rem]"
-                style={reduceMotion ? undefined : { y: markY }}
+            <span
+                className="hero-parallax-mark text-outline-bone pointer-events-none absolute right-[-1rem] bottom-[9%] font-display text-[27vw] leading-none font-extrabold select-none lg:right-[-2rem]"
                 aria-hidden="true"
             >
                 223
-            </m.span>
+            </span>
 
             <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pt-24 pb-6 sm:px-8 sm:pt-28">
-                <m.div
-                    className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/25 pb-3 font-code text-[9px] tracking-[0.1em] text-bone/65"
-                    initial={false}
-                    animate={{ opacity: introReady ? 1 : 0 }}
-                    transition={{ duration: 0.5 }}
+                <div
+                    className="mid-intro-reveal flex flex-wrap items-center justify-between gap-3 border-b border-bone/25 pb-3 font-code text-[9px] tracking-[0.1em] text-bone/65"
+                    data-ready={introReady}
+                    style={{ '--intro-y': '0px' } as React.CSSProperties}
                 >
                     <span>PORTFOLIO / 2026</span>
                     <span className="flex items-center gap-2">
@@ -120,27 +141,25 @@ export function Hero({
                         {profile.location} · 12.6392°N 8.0029°W · {localTime}{' '}
                         GMT
                     </span>
-                </m.div>
+                </div>
 
                 <div className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[1.3fr_0.7fr] lg:gap-10 lg:py-12">
-                    <m.div
-                        style={
-                            reduceMotion
-                                ? undefined
-                                : { opacity: contentOpacity }
-                        }
-                        className="relative"
-                    >
-                        <m.div
-                            className="mb-6 inline-flex items-center gap-2.5 bg-ink px-3 py-2 font-code text-[9px] tracking-[0.08em] text-bone"
-                            {...reveal(0.08)}
+                    <div className="hero-parallax-content relative">
+                        <div
+                            className="mid-intro-reveal mb-6 inline-flex items-center gap-2.5 bg-ink px-3 py-2 font-code text-[9px] tracking-[0.08em] text-bone"
+                            data-ready={introReady}
+                            style={
+                                {
+                                    '--intro-delay': '0.08s',
+                                } as React.CSSProperties
+                            }
                         >
                             <span className="relative flex h-2 w-2">
                                 <span className="ping-soft absolute inline-flex h-full w-full rounded-full bg-lime" />
                                 <span className="relative inline-flex h-2 w-2 rounded-full bg-lime" />
                             </span>
                             {profile.availabilityText}
-                        </m.div>
+                        </div>
 
                         <h1 className="font-display text-[clamp(3.35rem,10.9vw,9.5rem)] leading-[0.77] font-extrabold tracking-[-0.07em]">
                             <span className="block">
@@ -161,19 +180,14 @@ export function Hero({
                                     wordClassName="uppercase"
                                 />
                             </span>
-                            <m.span
-                                className="relative mt-1 inline-block max-w-full overflow-hidden bg-lime"
-                                initial={false}
-                                animate={{
-                                    scaleX: introReady ? 1 : 0.2,
-                                    opacity: introReady ? 1 : 0,
-                                }}
-                                transition={{
-                                    duration: 0.8,
-                                    delay: 0.32,
-                                    ease: EASE_OUT,
-                                }}
-                                style={{ transformOrigin: 'left center' }}
+                            <span
+                                className="mid-intro-band relative mt-1 inline-block max-w-full overflow-hidden bg-lime"
+                                data-ready={introReady}
+                                style={
+                                    {
+                                        '--intro-delay': '0.32s',
+                                    } as React.CSSProperties
+                                }
                             >
                                 <span className="relative block px-[0.12em] pb-[0.03em] text-ink">
                                     <SplitWords
@@ -184,12 +198,17 @@ export function Hero({
                                         wordClassName="uppercase"
                                     />
                                 </span>
-                            </m.span>
+                            </span>
                         </h1>
 
-                        <m.div
-                            className="mt-7 max-w-[38rem] border-l-2 border-lime pl-4"
-                            {...reveal(0.58)}
+                        <div
+                            className="mid-intro-reveal mt-7 max-w-[38rem] border-l-2 border-lime pl-4"
+                            data-ready={introReady}
+                            style={
+                                {
+                                    '--intro-delay': '0.58s',
+                                } as React.CSSProperties
+                            }
                         >
                             <p className="text-[15px] leading-[1.65] text-bone/80 sm:text-[17px]">
                                 {profile.tagline}
@@ -197,11 +216,16 @@ export function Hero({
                             <p className="mt-3 font-code text-[9px] leading-relaxed tracking-[0.08em] text-lime">
                                 {profile.role} · {profile.education}
                             </p>
-                        </m.div>
+                        </div>
 
-                        <m.div
-                            className="mt-7 flex flex-wrap items-center gap-2.5"
-                            {...reveal(0.7)}
+                        <div
+                            className="mid-intro-reveal mt-7 flex flex-wrap items-center gap-2.5"
+                            data-ready={introReady}
+                            style={
+                                {
+                                    '--intro-delay': '0.7s',
+                                } as React.CSSProperties
+                            }
                         >
                             <a
                                 href="#projets"
@@ -235,11 +259,16 @@ export function Hero({
                                     aria-hidden="true"
                                 />
                             </a>
-                        </m.div>
+                        </div>
 
-                        <m.div
-                            className="mt-7 flex items-center gap-2"
-                            {...reveal(0.82)}
+                        <div
+                            className="mid-intro-reveal mt-7 flex items-center gap-2"
+                            data-ready={introReady}
+                            style={
+                                {
+                                    '--intro-delay': '0.82s',
+                                } as React.CSSProperties
+                            }
                         >
                             {socials.map(({ href, icon: Icon, label }) => (
                                 <a
@@ -260,24 +289,19 @@ export function Hero({
                                     />
                                 </a>
                             ))}
-                        </m.div>
-                    </m.div>
+                        </div>
+                    </div>
 
-                    <m.div
-                        className="relative mx-auto w-full max-w-[390px] lg:mr-0"
-                        style={reduceMotion ? undefined : { y: cardY }}
-                    >
-                        <m.div
-                            initial={false}
-                            animate={{
-                                opacity: introReady ? 1 : 0,
-                                y: introReady ? 0 : 30,
-                            }}
-                            transition={{
-                                duration: 0.8,
-                                delay: 0.52,
-                                ease: EASE_OUT,
-                            }}
+                    <div className="hero-parallax-card relative mx-auto w-full max-w-[390px] lg:mr-0">
+                        <div
+                            className="mid-intro-reveal"
+                            data-ready={introReady}
+                            style={
+                                {
+                                    '--intro-y': '30px',
+                                    '--intro-delay': '0.52s',
+                                } as React.CSSProperties
+                            }
                         >
                             <div
                                 className="absolute -inset-2 translate-x-3 translate-y-3 bg-lime"
@@ -306,12 +330,11 @@ export function Hero({
                                                 Diallo
                                             </p>
                                         </div>
-                                        <img
-                                            src="/avatar.svg"
-                                            alt={`Portrait de ${profile.name}`}
-                                            className="h-24 w-16 shrink-0 border-2 border-ink bg-white object-contain"
+                                        <ProfileAvatar
+                                            name={profile.name}
+                                            className="h-28 w-20 shrink-0 border-2 border-ink bg-white object-contain sm:h-36 sm:w-24"
                                             loading="eager"
-                                            decoding="async"
+                                            float
                                         />
                                     </div>
 
@@ -377,15 +400,19 @@ export function Hero({
                                     </span>
                                 </div>
                             </div>
-                        </m.div>
-                    </m.div>
+                        </div>
+                    </div>
                 </div>
 
-                <m.div
-                    className="flex flex-wrap items-center justify-between gap-3 border-t border-bone/25 pt-3 font-code text-[9px] tracking-[0.1em] text-bone/65"
-                    initial={false}
-                    animate={{ opacity: introReady ? 1 : 0 }}
-                    transition={{ duration: 0.5, delay: 0.9 }}
+                <div
+                    className="mid-intro-reveal flex flex-wrap items-center justify-between gap-3 border-t border-bone/25 pt-3 font-code text-[9px] tracking-[0.1em] text-bone/65"
+                    data-ready={introReady}
+                    style={
+                        {
+                            '--intro-y': '0px',
+                            '--intro-delay': '0.9s',
+                        } as React.CSSProperties
+                    }
                 >
                     <span className="flex items-center gap-2">
                         <ArrowDown
@@ -398,7 +425,7 @@ export function Hero({
                         HTML / CSS / PYTHON · BUREAUTIQUE · SUPPORT
                     </span>
                     <span>01 / 06</span>
-                </m.div>
+                </div>
             </div>
         </section>
     );

@@ -1,4 +1,3 @@
-import { m } from 'framer-motion';
 import {
     AppWindow,
     ArrowUpRight,
@@ -7,7 +6,7 @@ import {
     ShieldCheck,
     ShoppingCart,
 } from 'lucide-react';
-import { EASE_OUT, Reveal } from '@/components/portfolio/motion/reveal';
+import { Reveal } from '@/components/portfolio/motion/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import type { Profile, Service } from '@/types/portfolio';
 
@@ -54,7 +53,6 @@ export function Services({
 }) {
     return (
         <section
-            id="services"
             className="relative overflow-hidden bg-ink py-20 text-bone sm:py-28"
             aria-label="Services"
         >
@@ -95,93 +93,84 @@ export function Services({
                                 ticketStyles[0];
 
                             return (
-                                <m.article
+                                <Reveal
                                     key={service.id}
-                                    initial={{
-                                        opacity: 0,
-                                        y: 28,
-                                        rotate:
-                                            index === 1
-                                                ? 0
-                                                : index === 0
-                                                  ? -1
-                                                  : 1,
-                                    }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, margin: '-8%' }}
-                                    transition={{
-                                        duration: 0.65,
-                                        delay: index * 0.07,
-                                        ease: EASE_OUT,
-                                    }}
-                                    className={`ticket border-2 border-ink shadow-[8px_8px_0_0_var(--color-bone)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 ${style.shell} ${style.className}`}
-                                    style={
-                                        {
-                                            '--ticket-notch':
-                                                'var(--color-ink)',
-                                        } as React.CSSProperties
-                                    }
+                                    delay={index * 0.07}
+                                    y={28}
                                 >
-                                    <div
-                                        className={`flex items-center justify-between gap-3 px-4 py-3 ${style.band}`}
+                                    <article
+                                        className={`ticket border-2 border-ink shadow-[8px_8px_0_0_var(--color-bone)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 ${style.shell} ${style.className}`}
+                                        style={
+                                            {
+                                                '--ticket-notch':
+                                                    'var(--color-ink)',
+                                            } as React.CSSProperties
+                                        }
                                     >
-                                        <span className="font-code text-[8px] tracking-[0.1em]">
-                                            SERVICE /{' '}
-                                            {String(index + 1).padStart(2, '0')}
-                                        </span>
-                                        <span className="flex h-8 w-8 items-center justify-center border border-current/30">
-                                            <Icon
-                                                className="h-3.5 w-3.5"
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                    </div>
-
-                                    <div className="px-5 py-6">
-                                        <h3 className="max-w-[12ch] font-display text-[clamp(1.8rem,3.3vw,2.85rem)] leading-[0.86] font-extrabold tracking-[-0.045em] break-words uppercase">
-                                            {service.title}
-                                        </h3>
-                                        <p
-                                            className={`mt-3 text-[13px] leading-relaxed ${style.muted}`}
+                                        <div
+                                            className={`flex items-center justify-between gap-3 px-4 py-3 ${style.band}`}
                                         >
-                                            {service.description}
-                                        </p>
+                                            <span className="font-code text-[8px] tracking-[0.1em]">
+                                                SERVICE /{' '}
+                                                {String(index + 1).padStart(
+                                                    2,
+                                                    '0',
+                                                )}
+                                            </span>
+                                            <span className="flex h-8 w-8 items-center justify-center border border-current/30">
+                                                <Icon
+                                                    className="h-3.5 w-3.5"
+                                                    aria-hidden="true"
+                                                />
+                                            </span>
+                                        </div>
+
+                                        <div className="px-5 py-6">
+                                            <h3 className="max-w-[12ch] font-display text-[clamp(1.8rem,3.3vw,2.85rem)] leading-[0.86] font-extrabold tracking-[-0.045em] break-words uppercase">
+                                                {service.title}
+                                            </h3>
+                                            <p
+                                                className={`mt-3 text-[13px] leading-relaxed ${style.muted}`}
+                                            >
+                                                {service.description}
+                                            </p>
+
+                                            <div
+                                                className={`ticket-dash mt-6 pt-4 ${style.line}`}
+                                            >
+                                                <p className="font-code text-[8px] tracking-[0.1em] opacity-75">
+                                                    CE QUI EST INCLUS
+                                                </p>
+                                                <ul
+                                                    className="mt-3 space-y-2"
+                                                    aria-label={`Inclus dans : ${service.title}`}
+                                                >
+                                                    {service.features.map(
+                                                        (feature) => (
+                                                            <li
+                                                                key={feature}
+                                                                className="flex items-center gap-2.5 text-[12px]"
+                                                            >
+                                                                <Check
+                                                                    className={`h-3.5 w-3.5 shrink-0 ${style.check}`}
+                                                                    aria-hidden="true"
+                                                                />
+                                                                {feature}
+                                                            </li>
+                                                        ),
+                                                    )}
+                                                </ul>
+                                            </div>
+                                        </div>
 
                                         <div
-                                            className={`ticket-dash mt-6 pt-4 ${style.line}`}
+                                            className={`flex items-center justify-between gap-3 border-t px-5 py-3 font-code text-[8px] tracking-[0.08em] ${style.line}`}
                                         >
-                                            <p className="font-code text-[8px] tracking-[0.1em] opacity-75">
-                                                CE QUI EST INCLUS
-                                            </p>
-                                            <ul
-                                                className="mt-3 space-y-2"
-                                                aria-label={`Inclus dans : ${service.title}`}
-                                            >
-                                                {service.features.map(
-                                                    (feature) => (
-                                                        <li
-                                                            key={feature}
-                                                            className="flex items-center gap-2.5 text-[12px]"
-                                                        >
-                                                            <Check
-                                                                className={`h-3.5 w-3.5 shrink-0 ${style.check}`}
-                                                                aria-hidden="true"
-                                                            />
-                                                            {feature}
-                                                        </li>
-                                                    ),
-                                                )}
-                                            </ul>
+                                            <span>BAMAKO / À DISTANCE</span>
+                                            <span className="h-1.5 w-1.5 bg-lime" />
                                         </div>
-                                    </div>
-
-                                    <div
-                                        className={`flex items-center justify-between gap-3 border-t px-5 py-3 font-code text-[8px] tracking-[0.08em] ${style.line}`}
-                                    >
-                                        <span>BAMAKO / À DISTANCE</span>
-                                        <span className="h-1.5 w-1.5 bg-lime" />
-                                    </div>
-                                </m.article>
+                                    </article>
+                                </Reveal>
                             );
                         })}
                     </div>

@@ -1,27 +1,51 @@
-import {
-    useMotionValueEvent,
-    useReducedMotion,
-    useScroll,
-    useSpring,
-} from 'framer-motion';
-import { m } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function ScrollProgress() {
-    const { scrollYProgress } = useScroll();
-    const reduceMotion = useReducedMotion();
-    const progress = useSpring(scrollYProgress, {
-        stiffness: 140,
-        damping: 28,
-        mass: 0.35,
-    });
-    const [percent, setPercent] = useState(() =>
-        Math.round(scrollYProgress.get() * 100),
-    );
+    const [percent, setPercent] = useState(0);
 
-    useMotionValueEvent(progress, 'change', (latest) => {
-        setPercent(Math.round(latest * 100));
-    });
+    useEffect(() => {
+        let frame = 0;
+        let lastPercent = -1;
+
+        const update = () => {
+            frame = 0;
+            const documentElement = document.documentElement;
+            const max = documentElement.scrollHeight - window.innerHeight;
+            const progress =
+                max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+
+            documentElement.style.setProperty(
+                '--scroll-progress',
+                progress.toFixed(4),
+            );
+
+            const next = Math.round(progress * 100);
+
+            if (next !== lastPercent) {
+                lastPercent = next;
+                setPercent(next);
+            }
+        };
+
+        const requestUpdate = () => {
+            if (!frame) {
+                frame = window.requestAnimationFrame(update);
+            }
+        };
+
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate);
+        update();
+
+        return () => {
+            window.removeEventListener('scroll', requestUpdate);
+            window.removeEventListener('resize', requestUpdate);
+
+            if (frame) {
+                window.cancelAnimationFrame(frame);
+            }
+        };
+    }, []);
 
     return (
         <>
@@ -29,10 +53,7 @@ export function ScrollProgress() {
                 className="fixed inset-x-0 bottom-0 z-[96] h-[3px] bg-ink/20 min-[1536px]:hidden"
                 aria-hidden="true"
             >
-                <m.div
-                    className="h-full origin-left bg-lime"
-                    style={{ scaleX: progress }}
-                />
+                <div className="scroll-progress-bar h-full origin-left bg-lime" />
             </div>
 
             <div
@@ -44,14 +65,7 @@ export function ScrollProgress() {
                         DOSSIER / 223
                     </span>
                     <div className="relative h-28 w-[3px] overflow-hidden bg-ink/20 lg:h-36">
-                        <m.div
-                            className="absolute inset-0 origin-top bg-lime"
-                            style={{
-                                scaleY: reduceMotion
-                                    ? scrollYProgress
-                                    : progress,
-                            }}
-                        />
+                        <div className="scroll-progress-vertical absolute inset-0 origin-top bg-lime" />
                     </div>
                     <span className="font-display text-[10px] leading-none font-extrabold tabular-nums">
                         {String(percent).padStart(3, '0')}

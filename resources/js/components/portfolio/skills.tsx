@@ -1,6 +1,5 @@
-import { m } from 'framer-motion';
 import { Layout, Server, Sparkles, Wrench } from 'lucide-react';
-import { EASE_OUT, Reveal } from '@/components/portfolio/motion/reveal';
+import { Reveal } from '@/components/portfolio/motion/reveal';
 import { SectionHeading } from '@/components/portfolio/section-heading';
 import type { SkillCategory } from '@/types/portfolio';
 
@@ -46,7 +45,6 @@ export function Skills({ categories }: { categories: SkillCategory[] }) {
 
     return (
         <section
-            id="competences"
             className="relative overflow-hidden bg-lilac py-20 text-ink sm:py-28"
             aria-label="Compétences"
         >
@@ -98,58 +96,53 @@ export function Skills({ categories }: { categories: SkillCategory[] }) {
                                 rowStyles[1];
 
                             return (
-                                <m.article
+                                <Reveal
                                     key={category.id}
-                                    initial={{
-                                        opacity: 0,
-                                        x: index % 2 === 0 ? -28 : 28,
-                                    }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true, margin: '-8%' }}
-                                    transition={{
-                                        duration: 0.7,
-                                        delay: index * 0.07,
-                                        ease: EASE_OUT,
-                                    }}
-                                    className={`group grid gap-5 border-b-2 px-4 py-6 transition-transform duration-300 hover:-translate-y-0.5 sm:px-5 md:grid-cols-[3rem_0.9fr_1.1fr] md:items-center md:gap-8 md:py-7 ${style.rowBorder} ${style.shell}`}
+                                    delay={index * 0.07}
+                                    x={index % 2 === 0 ? -28 : 28}
+                                    y={0}
                                 >
-                                    <div className="flex items-center gap-4 md:block">
-                                        <span
-                                            className={`flex h-10 w-10 items-center justify-center ${style.icon}`}
-                                        >
-                                            <Icon
-                                                className="h-4.5 w-4.5"
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                    </div>
-
-                                    <div>
-                                        <h3 className="font-display text-[clamp(1.9rem,4.2vw,3.3rem)] leading-[0.84] font-extrabold tracking-[-0.045em] uppercase">
-                                            {category.title}
-                                        </h3>
-                                        <p
-                                            className={`mt-2 max-w-sm text-[12px] leading-relaxed ${style.muted}`}
-                                        >
-                                            {category.description}
-                                        </p>
-                                    </div>
-
-                                    <ul
-                                        className={`flex flex-wrap gap-1.5 md:justify-end ${style.border}`}
-                                        aria-label={`Compétences ${category.title}`}
+                                    <article
+                                        className={`group grid gap-5 border-b-2 px-4 py-6 transition-transform duration-300 hover:-translate-y-0.5 sm:px-5 md:grid-cols-[3rem_0.9fr_1.1fr] md:items-center md:gap-8 md:py-7 ${style.rowBorder} ${style.shell}`}
                                     >
-                                        {category.skills.map((skill) => (
-                                            <li key={skill}>
-                                                <span
-                                                    className={`inline-flex border px-2.5 py-1.5 font-code text-[9px] tracking-[0.04em] transition-colors duration-200 ${style.tag}`}
-                                                >
-                                                    {skill}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </m.article>
+                                        <div className="flex items-center gap-4 md:block">
+                                            <span
+                                                className={`flex h-10 w-10 items-center justify-center ${style.icon}`}
+                                            >
+                                                <Icon
+                                                    className="h-4.5 w-4.5"
+                                                    aria-hidden="true"
+                                                />
+                                            </span>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="font-display text-[clamp(1.9rem,4.2vw,3.3rem)] leading-[0.84] font-extrabold tracking-[-0.045em] uppercase">
+                                                {category.title}
+                                            </h3>
+                                            <p
+                                                className={`mt-2 max-w-sm text-[12px] leading-relaxed ${style.muted}`}
+                                            >
+                                                {category.description}
+                                            </p>
+                                        </div>
+
+                                        <ul
+                                            className={`flex flex-wrap gap-1.5 md:justify-end ${style.border}`}
+                                            aria-label={`Compétences ${category.title}`}
+                                        >
+                                            {category.skills.map((skill) => (
+                                                <li key={skill}>
+                                                    <span
+                                                        className={`inline-flex border px-2.5 py-1.5 font-code text-[9px] tracking-[0.04em] transition-colors duration-200 ${style.tag}`}
+                                                    >
+                                                        {skill}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </article>
+                                </Reveal>
                             );
                         })}
                     </div>

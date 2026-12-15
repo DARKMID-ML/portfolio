@@ -1,35 +1,50 @@
-import { useReducedMotion } from 'framer-motion';
-import { m } from 'framer-motion';
-import type { ReactNode } from 'react';
+import {
+    Children,
+    cloneElement,
+    isValidElement,
+    type CSSProperties,
+    type ReactNode,
+} from 'react';
+import { cn } from '@/lib/utils';
+import { useInView } from './use-in-view';
 
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-export const EASE_IN_OUT = [0.76, 0, 0.24, 1] as const;
+type StyleWithVars = CSSProperties & Record<`--${string}`, string | number>;
 
 export function Reveal({
     children,
     className,
     delay = 0,
+    x = 0,
     y = 30,
     once = true,
 }: {
     children: ReactNode;
     className?: string;
     delay?: number;
+    x?: number;
     y?: number;
     once?: boolean;
 }) {
-    const reduceMotion = useReducedMotion();
+    const [ref, inView] = useInView<HTMLDivElement>({
+        once,
+        margin: '-10% 0px -10% 0px',
+    });
 
     return (
-        <m.div
-            className={className}
-            initial={reduceMotion ? false : { opacity: 0, y }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once, margin: '-10% 0px -10% 0px' }}
-            transition={{ duration: 0.8, delay, ease: EASE_OUT }}
+        <div
+            ref={ref}
+            className={cn('mid-reveal', className)}
+            data-visible={inView}
+            style={
+                {
+                    '--reveal-x': `${x}px`,
+                    '--reveal-y': `${y}px`,
+                    '--reveal-delay': `${delay}s`,
+                } as StyleWithVars
+            }
         >
             {children}
-        </m.div>
+        </div>
     );
 }
 
@@ -44,26 +59,41 @@ export function RevealList({
     stagger?: number;
     delay?: number;
 }) {
-    const reduceMotion = useReducedMotion();
+    const [ref, inView] = useInView<HTMLDivElement>({
+        margin: '-10% 0px -10% 0px',
+    });
 
     return (
-        <m.div
-            className={className}
-            initial={reduceMotion ? false : 'hidden'}
-            whileInView={reduceMotion ? undefined : 'visible'}
-            viewport={{ once: true, margin: '-10% 0px -10% 0px' }}
-            variants={{
-                hidden: {},
-                visible: {
-                    transition: {
-                        staggerChildren: stagger,
-                        delayChildren: delay,
-                    },
-                },
-            }}
+        <div
+            ref={ref}
+            className={cn('mid-stagger', className)}
+            data-visible={inView}
+            style={
+                {
+                    '--stagger-step': `${stagger}s`,
+                    '--stagger-delay': `${delay}s`,
+                } as StyleWithVars
+            }
         >
-            {children}
-        </m.div>
+            {Children.map(children, (child, index) => {
+                if (
+                    !isValidElement<{
+                        className?: string;
+                        style?: CSSProperties;
+                    }>(child)
+                ) {
+                    return child;
+                }
+
+                return cloneElement(child, {
+                    className: cn(child.props.className, 'mid-stagger-item'),
+                    style: {
+                        ...child.props.style,
+                        '--stagger-index': index,
+                    } as StyleWithVars,
+                });
+            })}
+        </div>
     );
 }
 
@@ -77,18 +107,11 @@ export function RevealItem({
     y?: number;
 }) {
     return (
-        <m.div
-            className={className}
-            variants={{
-                hidden: { opacity: 0, y },
-                visible: {
-                    opacity: 1,
-                    y: 0,
-                    transition: { duration: 0.75, ease: EASE_OUT },
-                },
-            }}
+        <div
+            className={cn('mid-stagger-item', className)}
+            style={{ '--reveal-y': `${y}px` } as StyleWithVars}
         >
             {children}
-        </m.div>
+        </div>
     );
 }

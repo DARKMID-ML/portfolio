@@ -1,8 +1,9 @@
-import { useReducedMotion } from 'framer-motion';
-import { m } from 'framer-motion';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { EASE_OUT } from './reveal';
+import { useInView } from './use-in-view';
+import { usePrefersReducedMotion } from './use-reduced-motion';
+
+type StyleWithVars = CSSProperties & Record<`--${string}`, string | number>;
 
 export function SplitWords({
     text,
@@ -19,59 +20,44 @@ export function SplitWords({
     stagger?: number;
     active?: boolean;
 }) {
-    const reduceMotion = useReducedMotion();
+    const [ref, inView] = useInView<HTMLSpanElement>();
+    const reduceMotion = usePrefersReducedMotion();
     const words = text.split(' ');
-    const motionProps =
-        active === undefined
-            ? { whileInView: 'visible' as const, viewport: { once: true } }
-            : { animate: active ? ('visible' as const) : ('hidden' as const) };
+    const isActive = active ?? inView;
 
     if (reduceMotion) {
         return <span className={className}>{text}</span>;
     }
 
     return (
-        <m.span
-            className={cn('inline', className)}
+        <span
+            ref={ref}
+            className={cn('mid-words', className)}
+            data-active={isActive}
             aria-label={text}
-            initial="hidden"
-            variants={{
-                hidden: {},
-                visible: {
-                    transition: {
-                        staggerChildren: stagger,
-                        delayChildren: delay,
-                    },
-                },
-            }}
-            {...motionProps}
+            style={
+                {
+                    '--word-delay': `${delay}s`,
+                    '--word-stagger': `${stagger}s`,
+                } as StyleWithVars
+            }
         >
             {words.map((word, index) => (
                 <span
                     key={`${word}-${index}`}
-                    className="inline-block overflow-hidden pb-[0.08em] align-bottom"
+                    className="mid-word-viewport"
                     aria-hidden="true"
                 >
-                    <m.span
-                        className={cn('inline-block', wordClassName)}
-                        variants={{
-                            hidden: { y: '115%', rotate: 3 },
-                            visible: {
-                                y: '0%',
-                                rotate: 0,
-                                transition: {
-                                    duration: 0.85,
-                                    ease: EASE_OUT,
-                                },
-                            },
-                        }}
+                    <span
+                        className={cn('mid-word', wordClassName)}
+                        style={{ '--word-index': index } as StyleWithVars}
                     >
                         {word}
                         {index < words.length - 1 ? '\u00A0' : ''}
-                    </m.span>
+                    </span>
                 </span>
             ))}
-        </m.span>
+        </span>
     );
 }
 
@@ -84,23 +70,22 @@ export function LineReveal({
     className?: string;
     delay?: number;
 }) {
-    const reduceMotion = useReducedMotion();
+    const [ref, inView] = useInView<HTMLSpanElement>();
+    const reduceMotion = usePrefersReducedMotion();
 
     if (reduceMotion) {
         return <span className={className}>{children}</span>;
     }
 
     return (
-        <span className={cn('block overflow-hidden', className)}>
-            <m.span
-                className="block"
-                initial={{ y: '110%' }}
-                whileInView={{ y: '0%' }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.9, delay, ease: EASE_OUT }}
+        <span ref={ref} className={cn('mid-line-viewport', className)}>
+            <span
+                className="mid-line-inner"
+                data-visible={inView}
+                style={{ '--line-delay': `${delay}s` } as StyleWithVars}
             >
                 {children}
-            </m.span>
+            </span>
         </span>
     );
 }
